@@ -1,8 +1,15 @@
 # GPT-SoVITS 日语角色与情绪参考库
 
-在普通版和快速版推理 WebUI 中按角色、情绪选择日语参考音频。选择后自动填入音频、对应文本和参考语言。模型权重和目标语言仍由你选择。
+在普通版和快速版推理 WebUI 中按角色、情绪选择日语参考音频。选择后自动填入音频、对应文本和参考语言。可按角色自动切换 v2Pro 权重。
 
-**[下载 v1.0 安装包](https://github.com/blackmilkysky-sudo/GPT-SoVITS-ReferenceLibrary/releases/download/v1.0/GPT-SoVITS_ReferenceLibrary_v1.0.zip)** · [详细使用说明](ReferenceLibrary/使用说明.txt)
+**[下载 v1.1 安装包](https://github.com/blackmilkysky-sudo/GPT-SoVITS-ReferenceLibrary/releases/download/v1.1/GPT-SoVITS_ReferenceLibrary_v1.1.zip)** · [详细使用说明](ReferenceLibrary/使用说明.txt)
+
+## v1.1 更新与升级说明
+
+- 选择角色时自动查找 `GPT_weights_v2Pro/<ID>_full-e15.ckpt` 和 `SoVITS_weights_v2Pro/<ID>_full_e8_s数字.pth`。只有完整且唯一的一对权重才会触发切换。请等模型加载完成后再合成。匹配失败会提示并保留原模型，仅切换参考音。
+- 内置 11 个角色名到 ID 的映射，自建角色可用英文 ID 命名文件夹。新增权重后请先刷新模型路径。
+- 支持无参考文本的模型在选择中文目标时默认开启该选项，选择日文时关闭。只换情绪会保留手动设置。
+- 从 v1.0 升级时，关闭推理进程，用旧版卸载脚本恢复页面，再放入新版检查兼容性并安装。卸载保留参考音频库。
 
 ## 安装与使用
 
@@ -19,7 +26,7 @@
     └── 02_开心.txt
 ```
 
-4. 重启推理页面，选好权重，再选角色和情绪。新增样本后点击「刷新参考库」。默认选中文件名排序第一的样本。
+4. 重启推理页面，选择角色和情绪，确认权重加载正确。新增样本后点击「刷新参考库」。默认选中文件名排序第一的样本。
 
 **隐私提醒** 共享 WebUI 时，访问者也能选择库内音频。安装包不含模型、录音或角色台词。
 

@@ -6,6 +6,22 @@ MOD = 'reference_library.py'
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
+def wire(s):
+    import re
+    if not all(t in s for t in ('GPT_dropdown.change(', 'SoVITS_dropdown.change(', 'v3v4set', 'ref_text_free = gr.Checkbox(')):
+        raise ValueError("不兼容的模型切换逻辑")
+    old='reference_library.bind(reference_controls,'
+    line=next(l for l in s.splitlines() if old in l)
+    s=s.replace(line,line.rstrip()[:-1]+', target=text_language, chinese=i18n("中文"), gpt=GPT_dropdown, sovits=SoVITS_dropdown, supported=lambda: model_version not in v3v4set)')
+    k=s.index('ref_text_free = gr.Checkbox(')
+    s=s[:k]+s[k:].replace('value=False,','value=model_version not in v3v4set,',1)
+    s,count=re.subn(r'\{"__type__": "update", (?:"value": False, )?"interactive": True if model_version not in v3v4set else False\}', '{"__type__": "update", "value": text_language == i18n("中文") and model_version not in v3v4set, "interactive": model_version not in v3v4set}',s)
+    if count!=2:raise ValueError('模型更新控件不兼容')
+    s=s.replace('GPT_dropdown.change(change_gpt_weights, [GPT_dropdown], [])','GPT_dropdown.change(change_gpt_weights, [GPT_dropdown], [], concurrency_id="ref_weights", concurrency_limit=1)')
+    k=s.index('SoVITS_dropdown.change(')
+    end=s.index('],',s.index('cfg_rate,',k))+2
+    return s[:end]+' concurrency_id="ref_weights", concurrency_limit=1,'+s[end:]
+
 def patch(raw, filename):
     s = raw.decode('utf-8-sig')
     eol = '\r\n' if '\r\n' in s else '\n'
@@ -30,7 +46,7 @@ def patch(raw, filename):
     extra = ', if_freeze' if 'if_freeze' in keys else ''
     lines.insert(blocks.end_lineno, '    reference_library.bind(reference_controls, inp_ref, prompt_text, prompt_language, ref_text_free, inp_refs, i18n("日文")'+extra+')'+eol)
     lines.insert(title+1, indent+'from GPT_SoVITS import reference_library'+eol+indent+'reference_controls = reference_library.controls()'+eol)
-    new = ''.join(lines)
+    new = wire(''.join(lines))
     compile(new,filename,'exec')
     return new.encode('utf-8-sig' if raw.startswith(b'\xef\xbb\xbf') else 'utf-8')
 
@@ -66,6 +82,7 @@ def main():
             if digest((src/n).read_bytes())!=h['after']:
                 raise ValueError(n+' 安装后已被改动，请保留备份并手动合并，自动操作已停止。')
         if args.action!='uninstall':
+            if digest((HERE/MOD).read_bytes())!=state[MOD]['after']:raise ValueError('请先运行卸载.bat 恢复原版，再运行安装.bat 升级。音频库会保留。')
             print('补丁已安装，文件校验通过。')
             return
         changes={n:((backup/n).read_bytes() if h['before'] else None) for n,h in state.items()}
