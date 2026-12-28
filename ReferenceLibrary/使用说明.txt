@@ -1,0 +1,39 @@
+GPT-SoVITS 日语角色与情绪参考库 v1.0
+
+这是本地推理 WebUI 的功能补丁。请先准备可以正常推理的 GPT-SoVITS。无需重新训练，安装过程离线运行。
+
+安装
+1. 关闭推理页面和对应的后台进程。解压后，把整个 ReferenceLibrary 文件夹放到有 webui.py 的项目根目录。不要只复制里面的文件。
+2. 在 ReferenceLibrary 内双击「检查兼容性.bat」，通过后双击「安装.bat」。Windows 会优先使用项目的 .venv 或 runtime，也可用系统 Python 3.10 以上。
+3. 安装后，在 webui.py 旁生成的「参考音频库」内按角色建文件夹。压缩包内的空文件夹只演示结构。
+4. 重新启动推理界面。选择对应的 GPT 与 SoVITS 权重，再选择参考角色、情绪。添加新样本后点「刷新参考库」。
+
+目录示意
+GPT-SoVITS/
+  webui.py
+  GPT_SoVITS/
+  ReferenceLibrary/
+    patch.py
+    安装.bat
+  参考音频库/
+    角色名/
+      01_日常平静.wav
+      01_日常平静.txt
+      02_温柔关切.wav
+      02_温柔关切.txt
+
+使用自己的 3～10 秒 WAV，文件扩展名使用小写。TXT 用 UTF-8 保存，只填写同名音频的日语原文。没有有效配对时角色不会显示。按文件名排序的第一条是默认参考。
+选择预设后自动填入主参考音频、文本和日文语言，清空辅助参考，关闭无参考文本模式和普通版的冻结选项。模型权重和目标语种仍由用户选择。
+共享推理页面时，访问者也可以选择库内音频。
+
+卸载
+关闭推理进程后双击「卸载.bat」。备份保存在项目根目录的 .reference-library-backup-v1，卸载前请保留。若页面安装后又被改动，卸载会停止以保护这些改动。建议升级 GPT-SoVITS 前先卸载。卸载保留用户音频库。
+
+命令行（其他系统也可用）
+在项目根目录运行 python ReferenceLibrary/patch.py check
+安装用 python ReferenceLibrary/patch.py install
+卸载用 python ReferenceLibrary/patch.py uninstall
+
+已验证的源码版本为 RVC-Boss/GPT-SoVITS 6d51ffceafbf240145619af4c92408a6e54b7924，Gradio 4.44.1。普通版和快速版均支持。检查只确认源码结构，其他整合包的运行兼容性需自行验证。补丁使用原环境的 gradio 和 soundfile。
+上游项目 https://github.com/RVC-Boss/GPT-SoVITS
+本包不含模型、音频、角色台词或完整运行环境。
